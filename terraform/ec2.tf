@@ -1,4 +1,4 @@
-# Find the latest official Ubuntu 24.04 LTS AMI
+#Ubuntu 24.04 LTS AMI
 data "aws_ami" "ubuntu" {
   most_recent = true
   owners      = ["099720109477"]
