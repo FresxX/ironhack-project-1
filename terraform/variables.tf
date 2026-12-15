@@ -38,3 +38,15 @@ variable "admin_cidr" {
   description = "Public IP CIDR allowed to access the bastion via SSH"
   type        = string
 }
+
+variable "instance_type" {
+  description = "EC2 instance type"
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "public_key_path" {
+  description = "Path to the SSH public key"
+  type        = string
+  default     = "~/.ssh/ironhack-project1.pub"
+}
