@@ -1,0 +1,5 @@
+---
+- import_playbook: install-docker.yml
+- import_playbook: deploy-database.yml
+- import_playbook: deploy-backend.yml
+- import_playbook: deploy-frontend.yml

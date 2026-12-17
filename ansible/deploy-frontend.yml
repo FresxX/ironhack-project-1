@@ -1,0 +1,43 @@
+---
+- name: Deploy frontend services
+  hosts: frontend
+  become: true
+
+  tasks:
+    - name: Check service configuration
+      ansible.builtin.assert:
+        that:
+          - redis_host | length > 0
+          - db_host | length > 0
+          - db_password | length > 0
+        fail_msg: "Missing service configuration"
+
+    - name: Run Vote container
+      community.docker.docker_container:
+        name: vote
+        image: "{{ vote_image }}"
+        state: started
+        restart_policy: unless-stopped
+        ports:
+          - "80:80"
+        env:
+          REDIS_HOST: "{{ redis_host }}"
+          REDIS_PORT: "6379"
+          VOTING_MODE: "every-click"
+
+    - name: Run Result container
+      community.docker.docker_container:
+        name: result
+        image: "{{ result_image }}"
+        state: started
+        restart_policy: unless-stopped
+        ports:
+          - "8081:4000"
+        env:
+          PORT: "4000"
+          PG_HOST: "{{ db_host }}"
+          PG_PORT: "5432"
+          PG_USER: "{{ db_user }}"
+          PG_PASSWORD: "{{ db_password }}"
+          PG_DATABASE: "{{ db_name }}"
+      no_log: true

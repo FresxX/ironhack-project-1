@@ -1,0 +1,32 @@
+---
+- name: Deploy PostgreSQL
+  hosts: db
+  become: true
+
+  tasks:
+    - name: Check database password
+      ansible.builtin.assert:
+        that:
+          - db_password | length > 0
+        fail_msg: "Set the DB_PASSWORD environment variable"
+
+    - name: Run PostgreSQL container
+      community.docker.docker_container:
+        name: postgres
+        image: "{{ postgres_image }}"
+        state: healthy
+        restart_policy: unless-stopped
+        ports:
+          - "5432:5432"
+        env:
+          POSTGRES_USER: "{{ db_user }}"
+          POSTGRES_PASSWORD: "{{ db_password }}"
+          POSTGRES_DB: "{{ db_name }}"
+        volumes:
+          - "db-data:/var/lib/postgresql"
+        healthcheck:
+          test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+          interval: 5s
+          timeout: 5s
+          retries: 10
+      no_log: true

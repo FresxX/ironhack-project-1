@@ -1,0 +1,14 @@
+---
+db_user: postgres
+db_name: postgres
+db_password: "{{ lookup('ansible.builtin.env', 'DB_PASSWORD') }}"
+
+redis_image: redis:alpine
+postgres_image: postgres:18-alpine
+
+vote_image: alesfrsn/vote:1.0.0
+result_image: alesfrsn/result:1.0.0
+worker_image: alesfrsn/worker:1.0.0
+
+db_host: "{{ lookup('ansible.builtin.env', 'DB_PRIVATE_IP') }}"
+redis_host: "{{ lookup('ansible.builtin.env', 'BACKEND_PRIVATE_IP') }}"
