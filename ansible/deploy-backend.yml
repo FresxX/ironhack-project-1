@@ -1,0 +1,50 @@
+---
+- name: Deploy backend services
+  hosts: backend
+  become: true
+
+  tasks:
+    - name: Check database configuration
+      ansible.builtin.assert:
+        that:
+          - db_host | length > 0
+          - db_password | length > 0
+        fail_msg: "Missing database configuration"
+
+    - name: Create backend Docker network
+      community.docker.docker_network:
+        name: backend-network
+        state: present
+
+    - name: Run Redis container
+      community.docker.docker_container:
+        name: redis
+        image: "{{ redis_image }}"
+        state: healthy
+        restart_policy: unless-stopped
+        ports:
+          - "6379:6379"
+        networks:
+          - name: backend-network
+        healthcheck:
+          test: ["CMD", "redis-cli", "ping"]
+          interval: 5s
+          timeout: 5s
+          retries: 10
+
+    - name: Run Worker container
+      community.docker.docker_container:
+        name: worker
+        image: "{{ worker_image }}"
+        state: started
+        restart_policy: unless-stopped
+        networks:
+          - name: backend-network
+        env:
+          REDIS_HOST: "redis"
+          DB_HOST: "{{ db_host }}"
+          DB_USERNAME: "{{ db_user }}"
+          DB_PASSWORD: "{{ db_password }}"
+          DB_NAME: "{{ db_name }}"
+          VOTING_MODE: "every-click"
+      no_log: true
